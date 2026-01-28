@@ -1,0 +1,2811 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Executivo - Projeto SESC Expansão Cultural</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Cores principais - Paleta SESC moderna */
+            --primary: #1E40AF;
+            --primary-dark: #1E3A8A;
+            --primary-light: #3B82F6;
+            --secondary: #10B981;
+            --accent: #F59E0B;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --success: #10B981;
+            
+            /* Backgrounds */
+            --bg-main: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --bg-sidebar: #0F172A;
+            --bg-hover: #F1F5F9;
+            
+            /* Textos */
+            --text-primary: #0F172A;
+            --text-secondary: #64748B;
+            --text-light: #94A3B8;
+            --text-white: #FFFFFF;
+            
+            /* Borders */
+            --border-color: #E2E8F0;
+            --border-radius: 12px;
+            
+            /* Shadows */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ============ SIDEBAR ============ */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-sidebar);
+            color: var(--text-white);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.5rem;
+        }
+
+        .logo-text h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .logo-text p {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            margin: 0;
+        }
+
+        .nav-menu {
+            padding: 1.5rem 0;
+        }
+
+        .nav-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-section-title {
+            padding: 0 1.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-item {
+            padding: 0.875rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+            font-weight: 500;
+            font-size: 0.9375rem;
+            border-left: 3px solid transparent;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-white);
+        }
+
+        .nav-item.active {
+            background: rgba(59, 130, 246, 0.1);
+            border-left-color: var(--primary-light);
+            color: var(--text-white);
+            font-weight: 600;
+        }
+
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* ============ MAIN CONTENT ============ */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 2rem 2.5rem;
+            max-width: calc(100vw - 280px);
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title-section h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-title-section p {
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .page-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius);
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9375rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+        }
+
+        /* ============ FILTERS ============ */
+        .filters-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            align-items: end;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .filter-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.9375rem;
+            font-family: 'Inter', sans-serif;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-select:hover {
+            border-color: var(--primary-light);
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        /* ============ METRICS GRID ============ */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.75rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .metric-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1.25rem;
+        }
+
+        .metric-icon-container {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(16, 185, 129, 0.1));
+        }
+
+        .metric-icon-container svg {
+            width: 24px;
+            height: 24px;
+            color: var(--primary);
+        }
+
+        .metric-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            line-height: 1;
+        }
+
+        .metric-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .metric-trend.positive {
+            color: var(--success);
+        }
+
+        .metric-trend.negative {
+            color: var(--danger);
+        }
+
+        .metric-trend svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* ============ CHARTS ============ */
+        .charts-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .chart-card-full {
+            grid-column: 1 / -1;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .chart-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .chart-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .chart-canvas-wrapper {
+            position: relative;
+            height: 350px;
+        }
+
+        .chart-canvas-wrapper.large {
+            height: 450px;
+        }
+
+        /* ============ TABLE ============ */
+        .table-container {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .table-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 2px solid var(--border-color);
+            background: var(--bg-main);
+        }
+
+        .table-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--bg-main);
+        }
+
+        th {
+            padding: 1rem 1.5rem;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 1.25rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.9375rem;
+            color: var(--text-primary);
+        }
+
+        tbody tr {
+            transition: background 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: var(--bg-hover);
+        }
+
+        /* ============ BADGES ============ */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .badge-info {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary-light);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        /* ============ ANIMATIONS ============ */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .animate-in {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+
+        .delay-1 { animation-delay: 0.1s; opacity: 0; }
+        .delay-2 { animation-delay: 0.2s; opacity: 0; }
+        .delay-3 { animation-delay: 0.3s; opacity: 0; }
+        .delay-4 { animation-delay: 0.4s; opacity: 0; }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 240px;
+            }
+            .main-content {
+                margin-left: 240px;
+                max-width: calc(100vw - 240px);
+            }
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+                max-width: 100vw;
+                padding: 1.5rem;
+            }
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ============ LOADING ============ */
+        .loading-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 400px;
+            color: var(--text-secondary);
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ============ MUNICIPALITY CARDS ============ */
+        .municipality-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .municipality-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.75rem;
+            border: 2px solid var(--border-color);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .municipality-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .municipality-card:hover {
+            border-color: var(--primary-light);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .municipality-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .municipality-card.selected {
+            border-color: var(--primary);
+            background: linear-gradient(to bottom, rgba(59, 130, 246, 0.02), white);
+        }
+
+        .municipality-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1.25rem;
+        }
+
+        .municipality-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .municipality-rank {
+            background: var(--primary);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.875rem;
+        }
+
+        .municipality-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .info-value {
+            font-size: 0.9375rem;
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 1.5rem;
+            opacity: 0.3;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // ============ FUNÇÃO PARA CALCULAR MÉTRICAS POR PERÍODO ============
+        const calcularMetricasPorPeriodo = (periodo) => {
+            // Dados mensais dos últimos 12 meses
+            const dadosMensais = [
+                { mes: 1, atividades: 15, participantes: 3400, satisfacao: 4.0, custo: 35000 },
+                { mes: 2, atividades: 18, participantes: 3800, satisfacao: 4.05, custo: 40000 },
+                { mes: 3, atividades: 20, participantes: 4200, satisfacao: 4.1, custo: 45000 },
+                { mes: 4, atividades: 22, participantes: 4600, satisfacao: 4.12, custo: 48000 },
+                { mes: 5, atividades: 25, participantes: 5000, satisfacao: 4.15, custo: 52000 },
+                { mes: 6, atividades: 28, participantes: 5400, satisfacao: 4.17, custo: 56000 },
+                { mes: 7, atividades: 32, participantes: 5900, satisfacao: 4.18, custo: 62000 },
+                { mes: 8, atividades: 35, participantes: 6400, satisfacao: 4.19, custo: 68000 },
+                { mes: 9, atividades: 38, participantes: 6800, satisfacao: 4.2, custo: 72000 },
+                { mes: 10, atividades: 40, participantes: 7200, satisfacao: 4.21, custo: 78000 },
+                { mes: 11, atividades: 42, participantes: 7600, satisfacao: 4.22, custo: 82000 },
+                { mes: 12, atividades: 45, participantes: 8600, satisfacao: 4.21, custo: 88000 }
+            ];
+
+            let mesesParaCalcular;
+            switch(periodo) {
+                case '1':
+                    mesesParaCalcular = dadosMensais.slice(-1);
+                    break;
+                case '3':
+                    mesesParaCalcular = dadosMensais.slice(-3);
+                    break;
+                case '6':
+                    mesesParaCalcular = dadosMensais.slice(-6);
+                    break;
+                case '12':
+                default:
+                    mesesParaCalcular = dadosMensais;
+            }
+
+            const totalAtividades = mesesParaCalcular.reduce((acc, m) => acc + m.atividades, 0);
+            const totalParticipantes = mesesParaCalcular.reduce((acc, m) => acc + m.participantes, 0);
+            const mediaSatisfacao = (mesesParaCalcular.reduce((acc, m) => acc + m.satisfacao, 0) / mesesParaCalcular.length).toFixed(2);
+            const totalCusto = mesesParaCalcular.reduce((acc, m) => acc + m.custo, 0);
+            const mediaOcupacao = 94 + (parseInt(periodo) * 2); // Simula melhoria com o tempo
+
+            return {
+                atividades: totalAtividades,
+                participantes: totalParticipantes,
+                satisfacao: parseFloat(mediaSatisfacao),
+                custo: totalCusto,
+                ocupacao: mediaOcupacao,
+                mesesCalculados: mesesParaCalcular
+            };
+        };
+
+        // ============ ICON COMPONENT ============
+        const Icon = ({ name, className = "", size = 20 }) => {
+            const iconRef = useRef(null);
+            
+            useEffect(() => {
+                if (iconRef.current && window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, [name]);
+
+            return <i ref={iconRef} data-lucide={name} className={className}></i>;
+        };
+
+        // ============ SIDEBAR COMPONENT ============
+        const Sidebar = ({ currentPage, setCurrentPage }) => {
+            const menuSections = [
+                {
+                    title: 'Principal',
+                    items: [
+                        { id: 'visao-geral', label: 'Visão Geral', icon: 'layout-dashboard' },
+                        { id: 'municipios', label: 'Municípios', icon: 'map-pin' }
+                    ]
+                },
+                {
+                    title: 'Operacional',
+                    items: [
+                        { id: 'atividades', label: 'Atividades', icon: 'calendar' },
+                        { id: 'participantes', label: 'Participantes', icon: 'users' },
+                        { id: 'satisfacao', label: 'Satisfação', icon: 'heart' }
+                    ]
+                },
+                {
+                    title: 'Gestão',
+                    items: [
+                        { id: 'financeiro', label: 'Financeiro', icon: 'dollar-sign' },
+                        { id: 'parcerias', label: 'Parcerias', icon: 'handshake' }
+                    ]
+                },
+                {
+                    title: 'Estratégia',
+                    items: [
+                        { id: 'processos', label: 'Processos BPMN', icon: 'git-branch' },
+                        { id: 'roadmap', label: 'Roadmap 24 Meses', icon: 'calendar-range' }
+                    ]
+                }
+            ];
+
+            return (
+                <div className="sidebar">
+                    <div className="sidebar-header">
+                        <div className="logo-container">
+                            <div className="logo-icon">S</div>
+                            <div className="logo-text">
+                                <h1>SESC Dashboard</h1>
+                                <p>Expansão Cultural - Pará</p>
+                            </div>
+                        </div>
+                    </div>
+                    <nav className="nav-menu">
+                        {menuSections.map((section, idx) => (
+                            <div key={idx} className="nav-section">
+                                <div className="nav-section-title">{section.title}</div>
+                                {section.items.map(item => (
+                                    <div
+                                        key={item.id}
+                                        className={`nav-item ${currentPage === item.id ? 'active' : ''}`}
+                                        onClick={() => setCurrentPage(item.id)}
+                                    >
+                                        <Icon name={item.icon} />
+                                        <span>{item.label}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        ))}
+                    </nav>
+                </div>
+            );
+        };
+
+        // ============ METRIC CARD COMPONENT ============
+        const MetricCard = ({ label, value, icon, trend, trendValue, delay = 0 }) => {
+            return (
+                <div className={`metric-card animate-in delay-${delay}`}>
+                    <div className="metric-header">
+                        <div>
+                            <div className="metric-label">{label}</div>
+                        </div>
+                        <div className="metric-icon-container">
+                            <Icon name={icon} />
+                        </div>
+                    </div>
+                    <div className="metric-value">{value}</div>
+                    {trend && (
+                        <div className={`metric-trend ${trend > 0 ? 'positive' : 'negative'}`}>
+                            <Icon name={trend > 0 ? 'trending-up' : 'trending-down'} size={16} />
+                            <span>{Math.abs(trendValue || trend)}% vs período anterior</span>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        // ============ FILTERS COMPONENT ============
+        const Filters = ({ filters, setFilters, options }) => {
+            return (
+                <div className="filters-container animate-in">
+                    <div className="filter-group">
+                        <label className="filter-label">Município</label>
+                        <select 
+                            className="filter-select"
+                            value={filters.municipio}
+                            onChange={(e) => setFilters({...filters, municipio: e.target.value})}
+                        >
+                            <option value="todos">Todos os Municípios</option>
+                            {options.municipios.map(m => (
+                                <option key={m} value={m}>{m}</option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="filter-group">
+                        <label className="filter-label">Período</label>
+                        <select 
+                            className="filter-select"
+                            value={filters.periodo}
+                            onChange={(e) => setFilters({...filters, periodo: e.target.value})}
+                        >
+                            <option value="12">Últimos 12 meses</option>
+                            <option value="6">Últimos 6 meses</option>
+                            <option value="3">Últimos 3 meses</option>
+                            <option value="1">Último mês</option>
+                        </select>
+                    </div>
+                    <div className="filter-group">
+                        <label className="filter-label">Tipo de Unidade</label>
+                        <select 
+                            className="filter-select"
+                            value={filters.tipo}
+                            onChange={(e) => setFilters({...filters, tipo: e.target.value})}
+                        >
+                            <option value="todos">Todos os Tipos</option>
+                            <option value="Fixa">Unidade Fixa</option>
+                            <option value="Itinerante">Unidade Itinerante</option>
+                        </select>
+                    </div>
+                </div>
+            );
+        };
+
+        // ============ MAIN DASHBOARD ============
+        const Dashboard = () => {
+            const [currentPage, setCurrentPage] = useState('visao-geral');
+            const [filters, setFilters] = useState({
+                municipio: 'todos',
+                periodo: '12',
+                tipo: 'todos'
+            });
+
+            const filterOptions = {
+                municipios: ['Castanhal', 'Santarém', 'Paragominas', 'Marabá', 'Altamira']
+            };
+
+            const renderPage = () => {
+                switch(currentPage) {
+                    case 'visao-geral':
+                        return <VisaoGeral filters={filters} setFilters={setFilters} filterOptions={filterOptions} />;
+                    case 'municipios':
+                        return <Municipios filters={filters} setFilters={setFilters} filterOptions={filterOptions} />;
+                    case 'atividades':
+                        return <Atividades filters={filters} setFilters={setFilters} filterOptions={filterOptions} />;
+                    case 'participantes':
+                        return <Participantes filters={filters} setFilters={setFilters} filterOptions={filterOptions} />;
+                    case 'satisfacao':
+                        return <Satisfacao filters={filters} setFilters={setFilters} filterOptions={filterOptions} />;
+                    case 'financeiro':
+                        return <Financeiro filters={filters} setFilters={setFilters} filterOptions={filterOptions} />;
+                    case 'parcerias':
+                        return <Parcerias filters={filters} setFilters={setFilters} filterOptions={filterOptions} />;
+                    case 'processos':
+                        return <Processos />;
+                    case 'roadmap':
+                        return <Roadmap />;
+                    default:
+                        return <VisaoGeral filters={filters} setFilters={setFilters} filterOptions={filterOptions} />;
+                }
+            };
+
+            return (
+                <div className="dashboard-container">
+                    <Sidebar currentPage={currentPage} setCurrentPage={setCurrentPage} />
+                    <main className="main-content">
+                        {renderPage()}
+                    </main>
+                </div>
+            );
+        };
+
+        // ============ VISÃO GERAL PAGE ============
+        const VisaoGeral = ({ filters, setFilters, filterOptions }) => {
+            const chartRef = useRef(null);
+            const chartInstance = useRef(null);
+            const pieChartRef = useRef(null);
+            const pieChartInstance = useRef(null);
+
+            useEffect(() => {
+                // Gráfico de Ranking
+                if (chartRef.current) {
+                    const ctx = chartRef.current.getContext('2d');
+                    if (chartInstance.current) chartInstance.current.destroy();
+
+                    chartInstance.current = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Castanhal', 'Santarém', 'Paragominas', 'Marabá', 'Altamira'],
+                            datasets: [{
+                                label: 'Pontuação Final',
+                                data: [8.32, 8.15, 7.98, 7.85, 7.62],
+                                backgroundColor: [
+                                    'rgba(59, 130, 246, 0.8)',
+                                    'rgba(59, 130, 246, 0.7)',
+                                    'rgba(59, 130, 246, 0.6)',
+                                    'rgba(59, 130, 246, 0.5)',
+                                    'rgba(59, 130, 246, 0.4)'
+                                ],
+                                borderColor: 'rgb(59, 130, 246)',
+                                borderWidth: 2,
+                                borderRadius: 8
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                                    titleFont: { size: 14, weight: 'bold' },
+                                    bodyFont: { size: 13 },
+                                    padding: 12,
+                                    cornerRadius: 8
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    max: 10,
+                                    grid: {
+                                        color: 'rgba(0, 0, 0, 0.05)'
+                                    },
+                                    ticks: {
+                                        font: { size: 12 }
+                                    }
+                                },
+                                x: {
+                                    grid: {
+                                        display: false
+                                    },
+                                    ticks: {
+                                        font: { size: 12, weight: '600' }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                // Gráfico de Pizza - Distribuição de Orçamento
+                if (pieChartRef.current) {
+                    const ctx = pieChartRef.current.getContext('2d');
+                    if (pieChartInstance.current) pieChartInstance.current.destroy();
+
+                    pieChartInstance.current = new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Castanhal', 'Santarém', 'Marabá', 'Paragominas', 'Altamira'],
+                            datasets: [{
+                                data: [450, 520, 480, 420, 390],
+                                backgroundColor: [
+                                    'rgb(59, 130, 246)',
+                                    'rgb(16, 185, 129)',
+                                    'rgb(245, 158, 11)',
+                                    'rgb(139, 92, 246)',
+                                    'rgb(236, 72, 153)'
+                                ],
+                                borderWidth: 3,
+                                borderColor: '#fff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'right',
+                                    labels: {
+                                        padding: 15,
+                                        font: { size: 13, weight: '600' },
+                                        usePointStyle: true,
+                                        pointStyle: 'circle'
+                                    }
+                                },
+                                tooltip: {
+                                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                                    padding: 12,
+                                    cornerRadius: 8,
+                                    callbacks: {
+                                        label: function(context) {
+                                            return `${context.label}: R$ ${context.parsed}k`;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                return () => {
+                    if (chartInstance.current) chartInstance.current.destroy();
+                    if (pieChartInstance.current) pieChartInstance.current.destroy();
+                };
+            }, []);
+
+            return (
+                <div>
+                    <div className="page-header">
+                        <div className="page-title-section">
+                            <h1>Visão Geral</h1>
+                            <p>Panorama executivo do projeto de expansão cultural</p>
+                        </div>
+                        <div className="page-actions">
+                            <button className="btn btn-secondary">
+                                <Icon name="download" size={18} />
+                                Exportar
+                            </button>
+                            <button className="btn btn-primary">
+                                <Icon name="refresh-cw" size={18} />
+                                Atualizar
+                            </button>
+                        </div>
+                    </div>
+
+                    <Filters filters={filters} setFilters={setFilters} options={filterOptions} />
+
+                    <div className="metrics-grid">
+                        <MetricCard 
+                            label="Municípios Selecionados"
+                            value="5"
+                            icon="map-pin"
+                            trend={0}
+                            delay={1}
+                        />
+                        <MetricCard 
+                            label="Investimento Total"
+                            value="R$ 2,35 MI"
+                            icon="dollar-sign"
+                            trend={0}
+                            delay={2}
+                        />
+                        <MetricCard 
+                            label="População Alcançada"
+                            value="1,04 MI"
+                            icon="users"
+                            trend={0}
+                            delay={3}
+                        />
+                        <MetricCard 
+                            label="IDH Médio"
+                            value="0.692"
+                            icon="trending-up"
+                            trend={0}
+                            delay={4}
+                        />
+                    </div>
+
+                    <div className="charts-row">
+                        <div className="chart-card animate-in">
+                            <div className="chart-header">
+                                <div>
+                                    <div className="chart-title">Ranking de Municípios Selecionados</div>
+                                    <div className="chart-subtitle">Pontuação baseada em critérios estratégicos</div>
+                                </div>
+                            </div>
+                            <div className="chart-canvas-wrapper">
+                                <canvas ref={chartRef}></canvas>
+                            </div>
+                        </div>
+
+                        <div className="chart-card animate-in">
+                            <div className="chart-header">
+                                <div>
+                                    <div className="chart-title">Distribuição de Orçamento</div>
+                                    <div className="chart-subtitle">Por município (R$ mil)</div>
+                                </div>
+                            </div>
+                            <div className="chart-canvas-wrapper">
+                                <canvas ref={pieChartRef}></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="table-container animate-in">
+                        <div className="table-header">
+                            <div className="chart-title">Municípios Selecionados - Detalhamento</div>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Ranking</th>
+                                    <th>Município</th>
+                                    <th>Pontuação</th>
+                                    <th>Tipo</th>
+                                    <th>Status</th>
+                                    <th>Orçamento</th>
+                                    <th>Coordenador</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>#1</strong></td>
+                                    <td><strong>Castanhal</strong></td>
+                                    <td>8.32</td>
+                                    <td>Fixa</td>
+                                    <td><span className="badge badge-success">Piloto</span></td>
+                                    <td>R$ 450k</td>
+                                    <td>Maria Silva</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>#2</strong></td>
+                                    <td><strong>Santarém</strong></td>
+                                    <td>8.15</td>
+                                    <td>Itinerante</td>
+                                    <td><span className="badge badge-info">Planejamento</span></td>
+                                    <td>R$ 520k</td>
+                                    <td>João Santos</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>#3</strong></td>
+                                    <td><strong>Paragominas</strong></td>
+                                    <td>7.98</td>
+                                    <td>Fixa</td>
+                                    <td><span className="badge badge-info">Planejamento</span></td>
+                                    <td>R$ 420k</td>
+                                    <td>Ana Costa</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>#4</strong></td>
+                                    <td><strong>Marabá</strong></td>
+                                    <td>7.85</td>
+                                    <td>Itinerante</td>
+                                    <td><span className="badge badge-info">Planejamento</span></td>
+                                    <td>R$ 480k</td>
+                                    <td>Carlos Mendes</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>#5</strong></td>
+                                    <td><strong>Altamira</strong></td>
+                                    <td>7.62</td>
+                                    <td>Fixa</td>
+                                    <td><span className="badge badge-warning">Aprovação</span></td>
+                                    <td>R$ 390k</td>
+                                    <td>Beatriz Oliveira</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            );
+        };
+
+        // ============ MUNICÍPIOS PAGE ============
+        const Municipios = ({ filters, setFilters, filterOptions }) => {
+            const [selectedMunicipio, setSelectedMunicipio] = useState(null);
+            const [viewMode, setViewMode] = useState('todos'); // 'todos' ou 'selecionados'
+            const [chartMode, setChartMode] = useState('top10'); // 'top10' ou 'selecionados'
+            const chartRef = useRef(null);
+            const chartInstance = useRef(null);
+
+            const todosMunicipios = [
+                { ranking: 1, nome: 'Santarém', populacao: 306460, idh: 0.691, score: 8.5, selecionado: true, tipo: 'Itinerante', orcamento: 520 },
+                { ranking: 2, nome: 'Marabá', populacao: 283542, idh: 0.668, score: 8.2, selecionado: true, tipo: 'Itinerante', orcamento: 480 },
+                { ranking: 3, nome: 'Cametá', populacao: 135571, idh: 0.577, score: 8.0, selecionado: false },
+                { ranking: 4, nome: 'Parauapebas', populacao: 208273, idh: 0.715, score: 8.0, selecionado: false },
+                { ranking: 5, nome: 'Castanhal', populacao: 195253, idh: 0.686, score: 7.8, selecionado: true, tipo: 'Fixa', orcamento: 450 },
+                { ranking: 6, nome: 'Paragominas', populacao: 114503, idh: 0.731, score: 7.8, selecionado: true, tipo: 'Fixa', orcamento: 420 },
+                { ranking: 7, nome: 'Abaetetuba', populacao: 157698, idh: 0.628, score: 7.5, selecionado: false },
+                { ranking: 8, nome: 'Tucuruí', populacao: 112148, idh: 0.666, score: 7.5, selecionado: false },
+                { ranking: 9, nome: 'Redenção', populacao: 83695, idh: 0.671, score: 7.4, selecionado: false },
+                { ranking: 10, nome: 'Bragança', populacao: 126535, idh: 0.618, score: 7.3, selecionado: false },
+                { ranking: 11, nome: 'Tailândia', populacao: 95327, idh: 0.619, score: 7.2, selecionado: false },
+                { ranking: 12, nome: 'Itaituba', populacao: 103432, idh: 0.64, score: 7.0, selecionado: false },
+                { ranking: 13, nome: 'Marituba', populacao: 132604, idh: 0.693, score: 6.8, selecionado: false },
+                { ranking: 14, nome: 'Altamira', populacao: 115763, idh: 0.665, score: 6.8, selecionado: true, tipo: 'Fixa', orcamento: 390 },
+                { ranking: 15, nome: 'Barcarena', populacao: 126729, idh: 0.662, score: 6.5, selecionado: false }
+            ];
+
+            const municipiosSelecionados = todosMunicipios.filter(m => m.selecionado);
+            const municipiosExibir = viewMode === 'todos' ? todosMunicipios : municipiosSelecionados;
+
+            useEffect(() => {
+                if (chartRef.current) {
+                    const ctx = chartRef.current.getContext('2d');
+                    if (chartInstance.current) chartInstance.current.destroy();
+
+                    const dadosGrafico = chartMode === 'top10' 
+                        ? todosMunicipios.slice(0, 10)
+                        : municipiosSelecionados;
+
+                    chartInstance.current = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: dadosGrafico.map(m => m.nome),
+                            datasets: [{
+                                label: 'Score de Demanda Cultural',
+                                data: dadosGrafico.map(m => m.score),
+                                backgroundColor: dadosGrafico.map(m => m.selecionado ? 'rgba(16, 185, 129, 0.7)' : 'rgba(148, 163, 184, 0.5)'),
+                                borderColor: dadosGrafico.map(m => m.selecionado ? 'rgb(16, 185, 129)' : 'rgb(148, 163, 184)'),
+                                borderWidth: 2,
+                                borderRadius: 8
+                            }]
+                        },
+                        options: {
+                            indexAxis: 'y',
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                                    padding: 12,
+                                    cornerRadius: 8,
+                                    callbacks: {
+                                        label: function(context) {
+                                            const mun = dadosGrafico[context.dataIndex];
+                                            return [
+                                                `Score: ${context.parsed.x}`,
+                                                `População: ${(mun.populacao / 1000).toFixed(0)}k`,
+                                                `IDH: ${mun.idh}`,
+                                                mun.selecionado ? '✅ SELECIONADO' : '❌ Não selecionado'
+                                            ];
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    grid: {
+                                        color: 'rgba(0, 0, 0, 0.05)'
+                                    },
+                                    max: 10
+                                },
+                                y: {
+                                    grid: {
+                                        display: false
+                                    },
+                                    ticks: {
+                                        font: { size: 13, weight: '600' }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                return () => {
+                    if (chartInstance.current) chartInstance.current.destroy();
+                };
+            }, [chartMode]);
+
+            return (
+                <div>
+                    <div className="page-header">
+                        <div className="page-title-section">
+                            <h1>Municípios</h1>
+                            <p>Ranking completo de candidatos e municípios selecionados</p>
+                        </div>
+                        <div className="page-actions">
+                            <button 
+                                className={`btn ${viewMode === 'todos' ? 'btn-primary' : 'btn-secondary'}`}
+                                onClick={() => setViewMode('todos')}
+                            >
+                                <Icon name="list" size={18} />
+                                Todos ({todosMunicipios.length})
+                            </button>
+                            <button 
+                                className={`btn ${viewMode === 'selecionados' ? 'btn-primary' : 'btn-secondary'}`}
+                                onClick={() => setViewMode('selecionados')}
+                            >
+                                <Icon name="check-circle" size={18} />
+                                Selecionados ({municipiosSelecionados.length})
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="metrics-grid">
+                        <MetricCard 
+                            label="Municípios Candidatos"
+                            value="15"
+                            icon="map"
+                            delay={1}
+                        />
+                        <MetricCard 
+                            label="Municípios Selecionados"
+                            value="5"
+                            icon="check-circle"
+                            delay={2}
+                        />
+                        <MetricCard 
+                            label="Taxa de Seleção"
+                            value="33%"
+                            icon="percent"
+                            delay={3}
+                        />
+                        <MetricCard 
+                            label="População Total"
+                            value="1,01 MI"
+                            icon="users"
+                            delay={4}
+                        />
+                    </div>
+
+                    <div className="charts-row">
+                        <div className="chart-card chart-card-full animate-in">
+                            <div className="chart-header">
+                                <div>
+                                    <div className="chart-title">
+                                        {chartMode === 'top10' ? 'Top 10 Municípios por Score de Demanda Cultural' : 'Municípios Selecionados - Score de Demanda Cultural'}
+                                    </div>
+                                    <div className="chart-subtitle">Verde = Selecionado | Cinza = Não selecionado</div>
+                                </div>
+                                <div style={{ minWidth: '200px' }}>
+                                    <select 
+                                        className="filter-select"
+                                        value={chartMode}
+                                        onChange={(e) => setChartMode(e.target.value)}
+                                        style={{ width: '100%' }}
+                                    >
+                                        <option value="top10">Top 10 Municípios</option>
+                                        <option value="selecionados">Apenas Selecionados (5)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div className="chart-canvas-wrapper large">
+                                <canvas ref={chartRef}></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="table-container animate-in">
+                        <div className="table-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <div>
+                                <div className="chart-title">
+                                    {viewMode === 'todos' ? 'Ranking Completo de Municípios Candidatos' : 'Municípios Selecionados'}
+                                </div>
+                                <div className="chart-subtitle">
+                                    {viewMode === 'todos' ? '15 municípios analisados' : '5 municípios priorizados para implantação'}
+                                </div>
+                            </div>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Ranking</th>
+                                    <th>Município</th>
+                                    <th>População</th>
+                                    <th>IDH</th>
+                                    <th>Score</th>
+                                    <th>Status</th>
+                                    {viewMode === 'selecionados' && <th>Tipo</th>}
+                                    {viewMode === 'selecionados' && <th>Orçamento</th>}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {municipiosExibir.map(m => (
+                                    <tr 
+                                        key={m.ranking}
+                                        style={{ 
+                                            background: m.selecionado ? 'rgba(16, 185, 129, 0.03)' : 'transparent',
+                                            cursor: 'pointer'
+                                        }}
+                                        onClick={() => setSelectedMunicipio(m.nome)}
+                                    >
+                                        <td>
+                                            <div style={{ 
+                                                display: 'inline-flex', 
+                                                alignItems: 'center', 
+                                                justifyContent: 'center',
+                                                width: '32px',
+                                                height: '32px',
+                                                borderRadius: '6px',
+                                                background: m.ranking <= 3 ? 'linear-gradient(135deg, #F59E0B, #F97316)' : m.selecionado ? 'var(--success)' : 'var(--text-secondary)',
+                                                color: 'white',
+                                                fontWeight: '800',
+                                                fontSize: '0.875rem'
+                                            }}>
+                                                {m.ranking}
+                                            </div>
+                                        </td>
+                                        <td><strong>{m.nome}</strong></td>
+                                        <td>{(m.populacao / 1000).toFixed(0)}k</td>
+                                        <td>{m.idh.toFixed(3)}</td>
+                                        <td>
+                                            <strong style={{ color: 'var(--primary)' }}>{m.score.toFixed(1)}</strong>
+                                        </td>
+                                        <td>
+                                            {m.selecionado ? (
+                                                <span className="badge badge-success">
+                                                    <Icon name="check" size={14} style={{ display: 'inline', marginRight: '4px' }} />
+                                                    Selecionado
+                                                </span>
+                                            ) : (
+                                                <span className="badge" style={{ background: 'rgba(148, 163, 184, 0.1)', color: 'var(--text-secondary)' }}>
+                                                    Não selecionado
+                                                </span>
+                                            )}
+                                        </td>
+                                        {viewMode === 'selecionados' && <td>{m.tipo}</td>}
+                                        {viewMode === 'selecionados' && <td>R$ {m.orcamento}k</td>}
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {viewMode === 'selecionados' && (
+                        <div className="chart-card animate-in" style={{ marginTop: '2rem' }}>
+                            <div className="chart-header">
+                                <div>
+                                    <div className="chart-title">Cards dos Municípios Selecionados</div>
+                                    <div className="chart-subtitle">Clique para ver detalhes</div>
+                                </div>
+                            </div>
+                            <div className="municipality-grid">
+                                {municipiosSelecionados.map(m => (
+                                    <div 
+                                        key={m.ranking}
+                                        className={`municipality-card ${selectedMunicipio === m.nome ? 'selected' : ''}`}
+                                        onClick={() => setSelectedMunicipio(m.nome)}
+                                    >
+                                        <div className="municipality-header">
+                                            <div className="municipality-name">{m.nome}</div>
+                                            <div className="municipality-rank">#{m.ranking}</div>
+                                        </div>
+                                        <div className="municipality-info">
+                                            <div className="info-item">
+                                                <span className="info-label">Score</span>
+                                                <span className="info-value">{m.score.toFixed(1)}</span>
+                                            </div>
+                                            <div className="info-item">
+                                                <span className="info-label">Tipo</span>
+                                                <span className="info-value">{m.tipo}</span>
+                                            </div>
+                                            <div className="info-item">
+                                                <span className="info-label">População</span>
+                                                <span className="info-value">{(m.populacao / 1000).toFixed(0)}k</span>
+                                            </div>
+                                            <div className="info-item">
+                                                <span className="info-label">IDH</span>
+                                                <span className="info-value">{m.idh.toFixed(3)}</span>
+                                            </div>
+                                            <div className="info-item">
+                                                <span className="info-label">Orçamento</span>
+                                                <span className="info-value">R$ {m.orcamento}k</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        // ============ ATIVIDADES PAGE ============
+        const Atividades = ({ filters, setFilters, filterOptions }) => {
+            const lineChartRef = useRef(null);
+            const lineChartInstance = useRef(null);
+            const doughnutChartRef = useRef(null);
+            const doughnutChartInstance = useRef(null);
+
+            // Calcular métricas baseadas no filtro
+            const metricas = calcularMetricasPorPeriodo(filters.periodo);
+
+            useEffect(() => {
+                // Gráfico de linha - Evolução
+                if (lineChartRef.current) {
+                    const ctx = lineChartRef.current.getContext('2d');
+                    if (lineChartInstance.current) lineChartInstance.current.destroy();
+
+                    const meses = metricas.mesesCalculados;
+                    const labels = meses.map((m, i) => {
+                        const mesesNomes = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+                        return mesesNomes[m.mes - 1];
+                    });
+
+                    lineChartInstance.current = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Atividades',
+                                data: meses.map(m => m.atividades),
+                                borderColor: 'rgb(59, 130, 246)',
+                                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                borderWidth: 3,
+                                tension: 0.4,
+                                fill: true,
+                                pointRadius: 5,
+                                pointHoverRadius: 7
+                            }, {
+                                label: 'Participantes (x100)',
+                                data: meses.map(m => Math.round(m.participantes / 100)),
+                                borderColor: 'rgb(16, 185, 129)',
+                                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                borderWidth: 3,
+                                tension: 0.4,
+                                fill: true,
+                                pointRadius: 5,
+                                pointHoverRadius: 7
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'top',
+                                    labels: {
+                                        padding: 15,
+                                        font: { size: 13, weight: '600' },
+                                        usePointStyle: true
+                                    }
+                                },
+                                tooltip: {
+                                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                                    padding: 12,
+                                    cornerRadius: 8
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    grid: {
+                                        color: 'rgba(0, 0, 0, 0.05)'
+                                    }
+                                },
+                                x: {
+                                    grid: {
+                                        display: false
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                // Gráfico rosca - Tipos de atividades
+                if (doughnutChartRef.current) {
+                    const ctx = doughnutChartRef.current.getContext('2d');
+                    if (doughnutChartInstance.current) doughnutChartInstance.current.destroy();
+
+                    doughnutChartInstance.current = new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['CineSesc', 'Oficinas', 'Mesa Brasil', 'Teatro', 'Dança', 'Música'],
+                            datasets: [{
+                                data: [45, 38, 32, 28, 24, 22],
+                                backgroundColor: [
+                                    'rgb(59, 130, 246)',
+                                    'rgb(16, 185, 129)',
+                                    'rgb(245, 158, 11)',
+                                    'rgb(139, 92, 246)',
+                                    'rgb(236, 72, 153)',
+                                    'rgb(249, 115, 22)'
+                                ],
+                                borderWidth: 3,
+                                borderColor: '#fff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'right',
+                                    labels: {
+                                        padding: 15,
+                                        font: { size: 13, weight: '600' },
+                                        usePointStyle: true,
+                                        pointStyle: 'circle'
+                                    }
+                                },
+                                tooltip: {
+                                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                                    padding: 12,
+                                    cornerRadius: 8
+                                }
+                            }
+                        }
+                    });
+                }
+
+                return () => {
+                    if (lineChartInstance.current) lineChartInstance.current.destroy();
+                    if (doughnutChartInstance.current) doughnutChartInstance.current.destroy();
+                };
+            }, [filters.periodo]);
+
+            const custoMedio = Math.round(metricas.custo / metricas.atividades);
+            const trend = parseInt(filters.periodo) <= 3 ? 15 : 22;
+
+            return (
+                <div>
+                    <div className="page-header">
+                        <div className="page-title-section">
+                            <h1>Atividades</h1>
+                            <p>Programação e eventos realizados - {filters.periodo === '1' ? 'Último mês' : filters.periodo === '3' ? 'Últimos 3 meses' : filters.periodo === '6' ? 'Últimos 6 meses' : 'Últimos 12 meses'}</p>
+                        </div>
+                    </div>
+
+                    <Filters filters={filters} setFilters={setFilters} options={filterOptions} />
+
+                    <div className="metrics-grid">
+                        <MetricCard 
+                            label="Total de Atividades" 
+                            value={metricas.atividades.toString()} 
+                            icon="calendar" 
+                            trend={trend} 
+                            trendValue={trend} 
+                            delay={1} 
+                        />
+                        <MetricCard 
+                            label="Participações" 
+                            value={metricas.participantes.toLocaleString('pt-BR')} 
+                            icon="users" 
+                            trend={22} 
+                            trendValue={22} 
+                            delay={2} 
+                        />
+                        <MetricCard 
+                            label="Taxa de Ocupação" 
+                            value={`${metricas.ocupacao}%`} 
+                            icon="trending-up" 
+                            trend={8} 
+                            trendValue={8} 
+                            delay={3} 
+                        />
+                        <MetricCard 
+                            label="Custo Médio" 
+                            value={`R$ ${custoMedio.toLocaleString('pt-BR')}`} 
+                            icon="dollar-sign" 
+                            trend={-3} 
+                            trendValue={3} 
+                            delay={4} 
+                        />
+                    </div>
+
+                    <div className="charts-row">
+                        <div className="chart-card animate-in">
+                            <div className="chart-header">
+                                <div>
+                                    <div className="chart-title">Evolução de Atividades e Participação</div>
+                                    <div className="chart-subtitle">
+                                        {filters.periodo === '1' ? 'Último mês' : 
+                                         filters.periodo === '3' ? 'Últimos 3 meses' :
+                                         filters.periodo === '6' ? 'Últimos 6 meses' : 
+                                         'Últimos 12 meses'}
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="chart-canvas-wrapper large">
+                                <canvas ref={lineChartRef}></canvas>
+                            </div>
+                        </div>
+
+                        <div className="chart-card animate-in">
+                            <div className="chart-header">
+                                <div>
+                                    <div className="chart-title">Distribuição por Tipo</div>
+                                    <div className="chart-subtitle">Total de atividades</div>
+                                </div>
+                            </div>
+                            <div className="chart-canvas-wrapper large">
+                                <canvas ref={doughnutChartRef}></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // ============ PARTICIPANTES PAGE ============
+        const Participantes = () => {
+            const barChartRef = useRef(null);
+            const barChartInstance = useRef(null);
+            const pieChartRef = useRef(null);
+            const pieChartInstance = useRef(null);
+
+            useEffect(() => {
+                if (barChartRef.current) {
+                    const ctx = barChartRef.current.getContext('2d');
+                    if (barChartInstance.current) barChartInstance.current.destroy();
+
+                    barChartInstance.current = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['0-17 anos', '18-29 anos', '30-49 anos', '50+ anos'],
+                            datasets: [{
+                                label: 'Participantes',
+                                data: [3200, 2580, 1890, 931],
+                                backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                                borderColor: 'rgb(59, 130, 246)',
+                                borderWidth: 2,
+                                borderRadius: 8
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                                    padding: 12,
+                                    cornerRadius: 8
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    grid: {
+                                        color: 'rgba(0, 0, 0, 0.05)'
+                                    }
+                                },
+                                x: {
+                                    grid: {
+                                        display: false
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                if (pieChartRef.current) {
+                    const ctx = pieChartRef.current.getContext('2d');
+                    if (pieChartInstance.current) pieChartInstance.current.destroy();
+
+                    pieChartInstance.current = new Chart(ctx, {
+                        type: 'pie',
+                        data: {
+                            labels: ['Masculino', 'Feminino', 'Não informado'],
+                            datasets: [{
+                                data: [3780, 4254, 567],
+                                backgroundColor: [
+                                    'rgb(59, 130, 246)',
+                                    'rgb(236, 72, 153)',
+                                    'rgb(148, 163, 184)'
+                                ],
+                                borderWidth: 3,
+                                borderColor: '#fff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: {
+                                        padding: 15,
+                                        font: { size: 13, weight: '600' },
+                                        usePointStyle: true
+                                    }
+                                },
+                                tooltip: {
+                                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                                    padding: 12,
+                                    cornerRadius: 8
+                                }
+                            }
+                        }
+                    });
+                }
+
+                return () => {
+                    if (barChartInstance.current) barChartInstance.current.destroy();
+                    if (pieChartInstance.current) pieChartInstance.current.destroy();
+                };
+            }, []);
+
+            return (
+                <div>
+                    <div className="page-header">
+                        <div className="page-title-section">
+                            <h1>Participantes</h1>
+                            <p>Perfil demográfico e engajamento</p>
+                        </div>
+                    </div>
+
+                    <div className="metrics-grid">
+                        <MetricCard label="Total de Participantes" value="8.601" icon="users" trend={18} trendValue={18} delay={1} />
+                        <MetricCard label="Novos Participantes" value="3.244" icon="user-plus" trend={25} trendValue={25} delay={2} />
+                        <MetricCard label="Taxa de Retorno" value="62%" icon="repeat" trend={12} trendValue={12} delay={3} />
+                        <MetricCard label="Média por Atividade" value="45" icon="bar-chart" delay={4} />
+                    </div>
+
+                    <div className="charts-row">
+                        <div className="chart-card animate-in">
+                            <div className="chart-header">
+                                <div>
+                                    <div className="chart-title">Distribuição por Faixa Etária</div>
+                                    <div className="chart-subtitle">Total de participantes</div>
+                                </div>
+                            </div>
+                            <div className="chart-canvas-wrapper">
+                                <canvas ref={barChartRef}></canvas>
+                            </div>
+                        </div>
+
+                        <div className="chart-card animate-in">
+                            <div className="chart-header">
+                                <div>
+                                    <div className="chart-title">Distribuição por Gênero</div>
+                                    <div className="chart-subtitle">Total de participantes</div>
+                                </div>
+                            </div>
+                            <div className="chart-canvas-wrapper">
+                                <canvas ref={pieChartRef}></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // ============ SATISFAÇÃO PAGE ============
+        const Satisfacao = () => {
+            const barChartRef = useRef(null);
+            const barChartInstance = useRef(null);
+            const doughnutChartRef = useRef(null);
+            const doughnutChartInstance = useRef(null);
+
+            useEffect(() => {
+                if (barChartRef.current) {
+                    const ctx = barChartRef.current.getContext('2d');
+                    if (barChartInstance.current) barChartInstance.current.destroy();
+
+                    barChartInstance.current = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Qualidade\nConteúdo', 'Infraestrutura', 'Atendimento'],
+                            datasets: [{
+                                label: 'Nota Média (0-5)',
+                                data: [4.3, 4.1, 4.5],
+                                backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                                borderColor: 'rgb(16, 185, 129)',
+                                borderWidth: 2,
+                                borderRadius: 8
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                                    padding: 12,
+                                    cornerRadius: 8
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    max: 5,
+                                    grid: {
+                                        color: 'rgba(0, 0, 0, 0.05)'
+                                    }
+                                },
+                                x: {
+                                    grid: {
+                                        display: false
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                if (doughnutChartRef.current) {
+                    const ctx = doughnutChartRef.current.getContext('2d');
+                    if (doughnutChartInstance.current) doughnutChartInstance.current.destroy();
+
+                    doughnutChartInstance.current = new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Promotores (80%)', 'Neutros (15%)', 'Detratores (5%)'],
+                            datasets: [{
+                                data: [80, 15, 5],
+                                backgroundColor: [
+                                    'rgb(16, 185, 129)',
+                                    'rgb(245, 158, 11)',
+                                    'rgb(239, 68, 68)'
+                                ],
+                                borderWidth: 3,
+                                borderColor: '#fff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: {
+                                        padding: 15,
+                                        font: { size: 13, weight: '600' },
+                                        usePointStyle: true
+                                    }
+                                },
+                                tooltip: {
+                                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                                    padding: 12,
+                                    cornerRadius: 8
+                                }
+                            }
+                        }
+                    });
+                }
+
+                return () => {
+                    if (barChartInstance.current) barChartInstance.current.destroy();
+                    if (doughnutChartInstance.current) doughnutChartInstance.current.destroy();
+                };
+            }, []);
+
+            return (
+                <div>
+                    <div className="page-header">
+                        <div className="page-title-section">
+                            <h1>Satisfação</h1>
+                            <p>Avaliação e feedback do público</p>
+                        </div>
+                    </div>
+
+                    <div className="metrics-grid">
+                        <MetricCard label="Nota Geral" value="4.2" icon="star" trend={5} trendValue={5} delay={1} />
+                        <MetricCard label="NPS Score" value="75" icon="heart" trend={8} trendValue={8} delay={2} />
+                        <MetricCard label="Taxa 'Voltaria'" value="96%" icon="check-circle" trend={3} trendValue={3} delay={3} />
+                        <MetricCard label="Avaliações" value="7.256" icon="message-circle" delay={4} />
+                    </div>
+
+                    <div className="charts-row">
+                        <div className="chart-card animate-in">
+                            <div className="chart-header">
+                                <div>
+                                    <div className="chart-title">Avaliação por Critério</div>
+                                    <div className="chart-subtitle">Nota média (escala 0-5)</div>
+                                </div>
+                            </div>
+                            <div className="chart-canvas-wrapper">
+                                <canvas ref={barChartRef}></canvas>
+                            </div>
+                        </div>
+
+                        <div className="chart-card animate-in">
+                            <div className="chart-header">
+                                <div>
+                                    <div className="chart-title">Distribuição NPS</div>
+                                    <div className="chart-subtitle">Net Promoter Score</div>
+                                </div>
+                            </div>
+                            <div className="chart-canvas-wrapper">
+                                <canvas ref={doughnutChartRef}></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // ============ FINANCEIRO PAGE ============
+        const Financeiro = () => {
+            const lineChartRef = useRef(null);
+            const lineChartInstance = useRef(null);
+            const doughnutChartRef = useRef(null);
+            const doughnutChartInstance = useRef(null);
+
+            useEffect(() => {
+                if (lineChartRef.current) {
+                    const ctx = lineChartRef.current.getContext('2d');
+                    if (lineChartInstance.current) lineChartInstance.current.destroy();
+
+                    lineChartInstance.current = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: ['Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez', 'Jan'],
+                            datasets: [{
+                                label: 'Previsto',
+                                data: [45, 62, 78, 89, 95, 102, 108, 115, 121, 128],
+                                borderColor: 'rgba(148, 163, 184, 0.8)',
+                                borderDash: [5, 5],
+                                borderWidth: 2,
+                                fill: false,
+                                pointRadius: 4
+                            }, {
+                                label: 'Realizado',
+                                data: [43, 59, 75, 87, 93, 99, 104, 110, 116, 122],
+                                borderColor: 'rgb(59, 130, 246)',
+                                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                borderWidth: 3,
+                                tension: 0.4,
+                                fill: true,
+                                pointRadius: 5,
+                                pointHoverRadius: 7
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'top',
+                                    labels: {
+                                        padding: 15,
+                                        font: { size: 13, weight: '600' },
+                                        usePointStyle: true
+                                    }
+                                },
+                                tooltip: {
+                                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                                    padding: 12,
+                                    cornerRadius: 8,
+                                    callbacks: {
+                                        label: function(context) {
+                                            return `${context.dataset.label}: R$ ${context.parsed.y}k`;
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    grid: {
+                                        color: 'rgba(0, 0, 0, 0.05)'
+                                    },
+                                    ticks: {
+                                        callback: function(value) {
+                                            return 'R$ ' + value + 'k';
+                                        }
+                                    }
+                                },
+                                x: {
+                                    grid: {
+                                        display: false
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                if (doughnutChartRef.current) {
+                    const ctx = doughnutChartRef.current.getContext('2d');
+                    if (doughnutChartInstance.current) doughnutChartInstance.current.destroy();
+
+                    doughnutChartInstance.current = new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['RH (42%)', 'Infraestrutura (24%)', 'Alimentação (15%)', 'Marketing (10%)', 'Materiais (9%)'],
+                            datasets: [{
+                                data: [42, 24, 15, 10, 9],
+                                backgroundColor: [
+                                    'rgb(59, 130, 246)',
+                                    'rgb(16, 185, 129)',
+                                    'rgb(245, 158, 11)',
+                                    'rgb(139, 92, 246)',
+                                    'rgb(236, 72, 153)'
+                                ],
+                                borderWidth: 3,
+                                borderColor: '#fff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'right',
+                                    labels: {
+                                        padding: 15,
+                                        font: { size: 13, weight: '600' },
+                                        usePointStyle: true,
+                                        pointStyle: 'circle'
+                                    }
+                                },
+                                tooltip: {
+                                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                                    padding: 12,
+                                    cornerRadius: 8
+                                }
+                            }
+                        }
+                    });
+                }
+
+                return () => {
+                    if (lineChartInstance.current) lineChartInstance.current.destroy();
+                    if (doughnutChartInstance.current) doughnutChartInstance.current.destroy();
+                };
+            }, []);
+
+            return (
+                <div>
+                    <div className="page-header">
+                        <div className="page-title-section">
+                            <h1>Financeiro</h1>
+                            <p>Gestão orçamentária e análise de custos</p>
+                        </div>
+                    </div>
+
+                    <div className="metrics-grid">
+                        <MetricCard label="Orçamento Total" value="R$ 2,35 MI" icon="dollar-sign" delay={1} />
+                        <MetricCard label="Executado" value="R$ 475k" icon="trending-up" trend={-3} trendValue={3} delay={2} />
+                        <MetricCard label="Economia" value="R$ 15k" icon="piggy-bank" trend={7} trendValue={7} delay={3} />
+                        <MetricCard label="% Executado" value="20,2%" icon="percent" delay={4} />
+                    </div>
+
+                    <div className="charts-row">
+                        <div className="chart-card animate-in">
+                            <div className="chart-header">
+                                <div>
+                                    <div className="chart-title">Evolução de Custos</div>
+                                    <div className="chart-subtitle">Previsto vs Realizado (R$ mil)</div>
+                                </div>
+                            </div>
+                            <div className="chart-canvas-wrapper large">
+                                <canvas ref={lineChartRef}></canvas>
+                            </div>
+                        </div>
+
+                        <div className="chart-card animate-in">
+                            <div className="chart-header">
+                                <div>
+                                    <div className="chart-title">Distribuição de Custos</div>
+                                    <div className="chart-subtitle">Por categoria</div>
+                                </div>
+                            </div>
+                            <div className="chart-canvas-wrapper large">
+                                <canvas ref={doughnutChartRef}></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // ============ PARCERIAS PAGE ============
+        const Parcerias = () => {
+            return (
+                <div>
+                    <div className="page-header">
+                        <div className="page-title-section">
+                            <h1>Parcerias</h1>
+                            <p>Organizações e instituições parceiras</p>
+                        </div>
+                    </div>
+
+                    <div className="metrics-grid">
+                        <MetricCard label="Parcerias Ativas" value="10" icon="handshake" delay={1} />
+                        <MetricCard label="Prefeituras" value="5" icon="building" delay={2} />
+                        <MetricCard label="ONGs" value="3" icon="heart" delay={3} />
+                        <MetricCard label="Empresas" value="2" icon="briefcase" delay={4} />
+                    </div>
+
+                    <div className="table-container animate-in">
+                        <div className="table-header">
+                            <div className="chart-title">Lista de Parceiros</div>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Parceiro</th>
+                                    <th>Município</th>
+                                    <th>Tipo</th>
+                                    <th>Contribuição</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Prefeitura de Castanhal</strong></td>
+                                    <td>Castanhal</td>
+                                    <td>Prefeitura Municipal</td>
+                                    <td>Cessão de espaço público</td>
+                                    <td><span className="badge badge-success">Ativa</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Escola Estadual Pedro II</strong></td>
+                                    <td>Castanhal</td>
+                                    <td>Escola Pública</td>
+                                    <td>Divulgação e infraestrutura</td>
+                                    <td><span className="badge badge-success">Ativa</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Associação de Moradores Centro</strong></td>
+                                    <td>Castanhal</td>
+                                    <td>Associação Comunitária</td>
+                                    <td>Mobilização comunitária</td>
+                                    <td><span className="badge badge-success">Ativa</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Prefeitura de Santarém</strong></td>
+                                    <td>Santarém</td>
+                                    <td>Prefeitura Municipal</td>
+                                    <td>Apoio logístico</td>
+                                    <td><span className="badge badge-info">Em negociação</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>ONG Amazônia Viva</strong></td>
+                                    <td>Santarém</td>
+                                    <td>ONG Ambiental</td>
+                                    <td>Oficinas de sustentabilidade</td>
+                                    <td><span className="badge badge-success">Ativa</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Universidade Federal do Pará</strong></td>
+                                    <td>Belém</td>
+                                    <td>Instituição de Ensino</td>
+                                    <td>Pesquisa e consultoria</td>
+                                    <td><span className="badge badge-success">Ativa</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Banco do Brasil</strong></td>
+                                    <td>Todos</td>
+                                    <td>Empresa Privada</td>
+                                    <td>Patrocínio e apoio financeiro</td>
+                                    <td><span className="badge badge-success">Ativa</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            );
+        };
+
+        // ============ PROCESSOS BPMN PAGE ============
+        const Processos = () => {
+            const [selectedProcess, setSelectedProcess] = useState('planejamento');
+
+            const processos = {
+                planejamento: {
+                    nome: 'Planejamento',
+                    cor: '#3B82F6',
+                    etapas: [
+                        'Análise de viabilidade do município',
+                        'Definição de tipo de unidade (Fixa/Itinerante)',
+                        'Elaboração de cronograma detalhado',
+                        'Alocação de orçamento',
+                        'Identificação e formalização de parcerias'
+                    ]
+                },
+                execucao: {
+                    nome: 'Execução',
+                    cor: '#10B981',
+                    etapas: [
+                        'Montagem da estrutura física/logística',
+                        'Contratação e treinamento de equipe',
+                        'Divulgação e marketing local',
+                        'Abertura de inscrições online',
+                        'Realização de atividades culturais'
+                    ]
+                },
+                coleta: {
+                    nome: 'Coleta de Dados',
+                    cor: '#F59E0B',
+                    etapas: [
+                        'Registro automático de participantes',
+                        'Monitoramento de presença via app',
+                        'Coleta de feedback pós-atividade',
+                        'Registro de custos no sistema',
+                        'Documentação fotográfica e relatórios'
+                    ]
+                },
+                monitoramento: {
+                    nome: 'Monitoramento',
+                    cor: '#8B5CF6',
+                    etapas: [
+                        'Análise de KPIs em tempo real',
+                        'Identificação de desvios',
+                        'Atualização do dashboard executivo',
+                        'Reuniões de acompanhamento semanais',
+                        'Relatórios periódicos à Diretoria'
+                    ]
+                },
+                melhoria: {
+                    nome: 'Melhoria Contínua',
+                    cor: '#EC4899',
+                    etapas: [
+                        'Identificação de oportunidades',
+                        'Implementação de ajustes nos processos',
+                        'Validação de melhorias',
+                        'Atualização de documentação',
+                        'Compartilhamento de aprendizados'
+                    ]
+                }
+            };
+
+            return (
+                <div>
+                    <div className="page-header">
+                        <div className="page-title-section">
+                            <h1>Processos BPMN</h1>
+                            <p>Mapeamento de processos do projeto em notação BPMN</p>
+                        </div>
+                    </div>
+
+                    <div className="chart-card animate-in" style={{ marginBottom: '2rem' }}>
+                        <div className="chart-header">
+                            <div>
+                                <div className="chart-title">Fluxo Principal do Processo</div>
+                                <div className="chart-subtitle">Gestão End-to-End de Unidades Culturais</div>
+                            </div>
+                        </div>
+                        <div style={{ padding: '2rem', background: 'var(--bg-main)', borderRadius: '8px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
+                                <div style={{ flex: 1, minWidth: '150px', textAlign: 'center', padding: '1.5rem', background: 'white', borderRadius: '8px', border: '3px solid #3B82F6', cursor: 'pointer', transition: 'all 0.3s ease', transform: selectedProcess === 'planejamento' ? 'scale(1.05)' : 'scale(1)' }} onClick={() => setSelectedProcess('planejamento')}>
+                                    <Icon name="clipboard-list" size={32} style={{ color: '#3B82F6', marginBottom: '0.5rem' }} />
+                                    <div style={{ fontWeight: '700', fontSize: '0.9375rem' }}>Planejamento</div>
+                                </div>
+                                <Icon name="arrow-right" size={24} style={{ color: 'var(--text-secondary)' }} />
+                                <div style={{ flex: 1, minWidth: '150px', textAlign: 'center', padding: '1.5rem', background: 'white', borderRadius: '8px', border: '3px solid #10B981', cursor: 'pointer', transition: 'all 0.3s ease', transform: selectedProcess === 'execucao' ? 'scale(1.05)' : 'scale(1)' }} onClick={() => setSelectedProcess('execucao')}>
+                                    <Icon name="play-circle" size={32} style={{ color: '#10B981', marginBottom: '0.5rem' }} />
+                                    <div style={{ fontWeight: '700', fontSize: '0.9375rem' }}>Execução</div>
+                                </div>
+                                <Icon name="arrow-right" size={24} style={{ color: 'var(--text-secondary)' }} />
+                                <div style={{ flex: 1, minWidth: '150px', textAlign: 'center', padding: '1.5rem', background: 'white', borderRadius: '8px', border: '3px solid #F59E0B', cursor: 'pointer', transition: 'all 0.3s ease', transform: selectedProcess === 'coleta' ? 'scale(1.05)' : 'scale(1)' }} onClick={() => setSelectedProcess('coleta')}>
+                                    <Icon name="database" size={32} style={{ color: '#F59E0B', marginBottom: '0.5rem' }} />
+                                    <div style={{ fontWeight: '700', fontSize: '0.9375rem' }}>Coleta de Dados</div>
+                                </div>
+                                <Icon name="arrow-right" size={24} style={{ color: 'var(--text-secondary)' }} />
+                                <div style={{ flex: 1, minWidth: '150px', textAlign: 'center', padding: '1.5rem', background: 'white', borderRadius: '8px', border: '3px solid #8B5CF6', cursor: 'pointer', transition: 'all 0.3s ease', transform: selectedProcess === 'monitoramento' ? 'scale(1.05)' : 'scale(1)' }} onClick={() => setSelectedProcess('monitoramento')}>
+                                    <Icon name="activity" size={32} style={{ color: '#8B5CF6', marginBottom: '0.5rem' }} />
+                                    <div style={{ fontWeight: '700', fontSize: '0.9375rem' }}>Monitoramento</div>
+                                </div>
+                                <Icon name="arrow-right" size={24} style={{ color: 'var(--text-secondary)' }} />
+                                <div style={{ flex: 1, minWidth: '150px', textAlign: 'center', padding: '1.5rem', background: 'white', borderRadius: '8px', border: '3px solid #EC4899', cursor: 'pointer', transition: 'all 0.3s ease', transform: selectedProcess === 'melhoria' ? 'scale(1.05)' : 'scale(1)' }} onClick={() => setSelectedProcess('melhoria')}>
+                                    <Icon name="trending-up" size={32} style={{ color: '#EC4899', marginBottom: '0.5rem' }} />
+                                    <div style={{ fontWeight: '700', fontSize: '0.9375rem' }}>Melhoria Contínua</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="chart-card animate-in">
+                        <div className="chart-header">
+                            <div>
+                                <div className="chart-title">Detalhamento: {processos[selectedProcess].nome}</div>
+                                <div className="chart-subtitle">Etapas e atividades do processo</div>
+                            </div>
+                        </div>
+                        <div style={{ padding: '1.5rem' }}>
+                            {processos[selectedProcess].etapas.map((etapa, idx) => (
+                                <div key={idx} style={{ display: 'flex', alignItems: 'start', gap: '1rem', padding: '1.25rem', background: idx % 2 === 0 ? 'white' : 'var(--bg-main)', borderRadius: '8px', marginBottom: '0.75rem', borderLeft: `4px solid ${processos[selectedProcess].cor}` }}>
+                                    <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: processos[selectedProcess].cor, color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '700', flexShrink: 0 }}>
+                                        {idx + 1}
+                                    </div>
+                                    <div style={{ flex: 1 }}>
+                                        <div style={{ fontWeight: '600', fontSize: '0.9375rem', color: 'var(--text-primary)' }}>{etapa}</div>
+                                    </div>
+                                    <Icon name="check-circle" size={20} style={{ color: 'var(--success)', flexShrink: 0 }} />
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="metrics-grid" style={{ marginTop: '2rem' }}>
+                        <div className="metric-card animate-in">
+                            <div className="metric-header">
+                                <div className="metric-label">Automação</div>
+                                <div className="metric-icon-container">
+                                    <Icon name="cpu" />
+                                </div>
+                            </div>
+                            <div className="metric-value">85%</div>
+                            <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+                                Processos automatizados
+                            </div>
+                        </div>
+                        <div className="metric-card animate-in delay-1">
+                            <div className="metric-header">
+                                <div className="metric-label">Conformidade</div>
+                                <div className="metric-icon-container">
+                                    <Icon name="shield-check" />
+                                </div>
+                            </div>
+                            <div className="metric-value">100%</div>
+                            <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+                                Processos documentados
+                            </div>
+                        </div>
+                        <div className="metric-card animate-in delay-2">
+                            <div className="metric-header">
+                                <div className="metric-label">Eficiência</div>
+                                <div className="metric-icon-container">
+                                    <Icon name="zap" />
+                                </div>
+                            </div>
+                            <div className="metric-value">92%</div>
+                            <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+                                Taxa de sucesso
+                            </div>
+                        </div>
+                        <div className="metric-card animate-in delay-3">
+                            <div className="metric-header">
+                                <div className="metric-label">Tempo Médio</div>
+                                <div className="metric-icon-container">
+                                    <Icon name="clock" />
+                                </div>
+                            </div>
+                            <div className="metric-value">45 dias</div>
+                            <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+                                Ciclo completo
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // ============ ROADMAP 24 MESES PAGE ============
+        const Roadmap = () => {
+            const fases = [
+                {
+                    fase: 'Fase 1 - Piloto',
+                    periodo: 'Meses 1-6',
+                    municipio: 'Castanhal',
+                    cor: '#3B82F6',
+                    status: 'Em andamento',
+                    progresso: 65,
+                    objetivos: [
+                        'Implantação da unidade piloto',
+                        'Testes de processos e sistemas',
+                        'Coleta inicial de dados',
+                        'Validação do modelo'
+                    ],
+                    entregas: [
+                        'Sistema de gestão implantado',
+                        'Processos mapeados e validados',
+                        'Dashboard operacional',
+                        'Relatório de viabilidade'
+                    ],
+                    riscos: [
+                        'Baixa adesão inicial da comunidade',
+                        'Problemas de infraestrutura local',
+                        'Atrasos em parcerias'
+                    ]
+                },
+                {
+                    fase: 'Fase 2 - Expansão Inicial',
+                    periodo: 'Meses 7-12',
+                    municipio: 'Santarém e Paragominas',
+                    cor: '#10B981',
+                    status: 'Planejado',
+                    progresso: 0,
+                    objetivos: [
+                        'Replicação do modelo validado',
+                        'Ajustes baseados no piloto',
+                        'Integração entre unidades',
+                        'Consolidação de dados'
+                    ],
+                    entregas: [
+                        '2 novas unidades operacionais',
+                        'Sistema integrado funcionando',
+                        'Processos otimizados',
+                        'KPIs consolidados'
+                    ],
+                    riscos: [
+                        'Dificuldades logísticas',
+                        'Variações regionais não previstas',
+                        'Limitações de recursos'
+                    ]
+                },
+                {
+                    fase: 'Fase 3 - Expansão Completa',
+                    periodo: 'Meses 13-18',
+                    municipio: 'Marabá e Altamira',
+                    cor: '#F59E0B',
+                    status: 'Planejado',
+                    progresso: 0,
+                    objetivos: [
+                        'Conclusão da expansão',
+                        'Padronização total',
+                        'Automação de processos',
+                        'Governança estabelecida'
+                    ],
+                    entregas: [
+                        '5 unidades operacionais',
+                        'Automação completa',
+                        'Governança de dados implementada',
+                        'Manual de operações'
+                    ],
+                    riscos: [
+                        'Sobrecarga operacional',
+                        'Desafios de escalabilidade',
+                        'Custos acima do previsto'
+                    ]
+                },
+                {
+                    fase: 'Fase 4 - Consolidação',
+                    periodo: 'Meses 19-24',
+                    municipio: 'Todos os municípios',
+                    cor: '#8B5CF6',
+                    status: 'Planejado',
+                    progresso: 0,
+                    objetivos: [
+                        'Monitoramento e melhoria contínua',
+                        'Otimização de custos',
+                        'Preparação para nova expansão',
+                        'Documentação completa'
+                    ],
+                    entregas: [
+                        'Modelo consolidado e documentado',
+                        'Sistema de inteligência de dados',
+                        'Plano de expansão futura',
+                        'Relatório executivo final'
+                    ],
+                    riscos: [
+                        'Fadiga operacional',
+                        'Mudanças de contexto',
+                        'Sustentabilidade financeira'
+                    ]
+                }
+            ];
+
+            const marcos = [
+                { mes: 1, evento: 'Kickoff do Projeto', status: 'concluido' },
+                { mes: 3, evento: 'Primeira Atividade Piloto', status: 'concluido' },
+                { mes: 6, evento: 'Avaliação Piloto', status: 'em-andamento' },
+                { mes: 7, evento: 'Início Expansão', status: 'planejado' },
+                { mes: 12, evento: '3 Unidades Operacionais', status: 'planejado' },
+                { mes: 18, evento: '5 Unidades Completas', status: 'planejado' },
+                { mes: 24, evento: 'Conclusão e Relatório Final', status: 'planejado' }
+            ];
+
+            return (
+                <div>
+                    <div className="page-header">
+                        <div className="page-title-section">
+                            <h1>Roadmap 24 Meses</h1>
+                            <p>Plano de implantação completo do projeto de expansão</p>
+                        </div>
+                    </div>
+
+                    <div className="metrics-grid">
+                        <MetricCard label="Duração Total" value="24 meses" icon="calendar" delay={1} />
+                        <MetricCard label="Fases" value="4" icon="layers" delay={2} />
+                        <MetricCard label="Progresso Geral" value="27%" icon="trending-up" trend={15} trendValue={15} delay={3} />
+                        <MetricCard label="Marcos Atingidos" value="2/7" icon="flag" delay={4} />
+                    </div>
+
+                    <div className="chart-card animate-in" style={{ marginBottom: '2rem' }}>
+                        <div className="chart-header">
+                            <div>
+                                <div className="chart-title">Timeline de Marcos Principais</div>
+                                <div className="chart-subtitle">Eventos críticos ao longo do projeto</div>
+                            </div>
+                        </div>
+                        <div style={{ padding: '2rem', overflowX: 'auto' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', minWidth: '900px', position: 'relative' }}>
+                                {marcos.map((marco, idx) => (
+                                    <React.Fragment key={idx}>
+                                        <div style={{ flex: 1, textAlign: 'center' }}>
+                                            <div style={{ 
+                                                width: '48px', 
+                                                height: '48px', 
+                                                borderRadius: '50%', 
+                                                background: marco.status === 'concluido' ? 'var(--success)' : marco.status === 'em-andamento' ? 'var(--warning)' : 'var(--border-color)',
+                                                color: marco.status === 'planejado' ? 'var(--text-secondary)' : 'white',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                margin: '0 auto 1rem',
+                                                fontWeight: '700',
+                                                border: '3px solid white',
+                                                boxShadow: 'var(--shadow-md)'
+                                            }}>
+                                                {marco.mes}
+                                            </div>
+                                            <div style={{ fontSize: '0.875rem', fontWeight: '600', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
+                                                {marco.evento}
+                                            </div>
+                                            <span className={`badge badge-${marco.status === 'concluido' ? 'success' : marco.status === 'em-andamento' ? 'warning' : 'info'}`}>
+                                                {marco.status === 'concluido' ? 'Concluído' : marco.status === 'em-andamento' ? 'Em Andamento' : 'Planejado'}
+                                            </span>
+                                        </div>
+                                        {idx < marcos.length - 1 && (
+                                            <div style={{ width: '40px', height: '3px', background: marco.status === 'concluido' ? 'var(--success)' : 'var(--border-color)', margin: '0 -20px', marginBottom: '4rem' }}></div>
+                                        )}
+                                    </React.Fragment>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+
+                    {fases.map((fase, idx) => (
+                        <div key={idx} className="chart-card animate-in" style={{ marginBottom: '1.5rem', borderLeft: `4px solid ${fase.cor}` }}>
+                            <div style={{ padding: '2rem' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
+                                    <div>
+                                        <h3 style={{ fontSize: '1.5rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
+                                            {fase.fase}
+                                        </h3>
+                                        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                                            <span style={{ fontSize: '0.9375rem', color: 'var(--text-secondary)' }}>
+                                                <Icon name="calendar" size={16} style={{ display: 'inline', marginRight: '0.25rem' }} />
+                                                {fase.periodo}
+                                            </span>
+                                            <span style={{ fontSize: '0.9375rem', color: 'var(--text-secondary)' }}>
+                                                <Icon name="map-pin" size={16} style={{ display: 'inline', marginRight: '0.25rem' }} />
+                                                {fase.municipio}
+                                            </span>
+                                            <span className={`badge badge-${fase.status === 'Em andamento' ? 'success' : 'info'}`}>
+                                                {fase.status}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div style={{ textAlign: 'right' }}>
+                                        <div style={{ fontSize: '2rem', fontWeight: '800', color: fase.cor }}>
+                                            {fase.progresso}%
+                                        </div>
+                                        <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+                                            Progresso
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div style={{ width: '100%', height: '8px', background: 'var(--border-color)', borderRadius: '4px', marginBottom: '2rem', overflow: 'hidden' }}>
+                                    <div style={{ width: `${fase.progresso}%`, height: '100%', background: fase.cor, transition: 'width 0.5s ease' }}></div>
+                                </div>
+
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
+                                    <div>
+                                        <h4 style={{ fontSize: '1rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                            <Icon name="target" size={20} />
+                                            Objetivos
+                                        </h4>
+                                        <ul style={{ listStyle: 'none', padding: 0 }}>
+                                            {fase.objetivos.map((obj, i) => (
+                                                <li key={i} style={{ padding: '0.75rem', background: 'var(--bg-main)', borderRadius: '6px', marginBottom: '0.5rem', fontSize: '0.875rem', display: 'flex', alignItems: 'start', gap: '0.5rem' }}>
+                                                    <Icon name="check" size={16} style={{ color: fase.cor, flexShrink: 0, marginTop: '2px' }} />
+                                                    <span>{obj}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+
+                                    <div>
+                                        <h4 style={{ fontSize: '1rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                            <Icon name="package" size={20} />
+                                            Entregas
+                                        </h4>
+                                        <ul style={{ listStyle: 'none', padding: 0 }}>
+                                            {fase.entregas.map((ent, i) => (
+                                                <li key={i} style={{ padding: '0.75rem', background: 'var(--bg-main)', borderRadius: '6px', marginBottom: '0.5rem', fontSize: '0.875rem', display: 'flex', alignItems: 'start', gap: '0.5rem' }}>
+                                                    <Icon name="box" size={16} style={{ color: fase.cor, flexShrink: 0, marginTop: '2px' }} />
+                                                    <span>{ent}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+
+                                    <div>
+                                        <h4 style={{ fontSize: '1rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                            <Icon name="alert-triangle" size={20} />
+                                            Riscos
+                                        </h4>
+                                        <ul style={{ listStyle: 'none', padding: 0 }}>
+                                            {fase.riscos.map((risco, i) => (
+                                                <li key={i} style={{ padding: '0.75rem', background: 'rgba(239, 68, 68, 0.05)', borderRadius: '6px', marginBottom: '0.5rem', fontSize: '0.875rem', display: 'flex', alignItems: 'start', gap: '0.5rem', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
+                                                    <Icon name="alert-circle" size={16} style={{ color: 'var(--danger)', flexShrink: 0, marginTop: '2px' }} />
+                                                    <span>{risco}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+
+                    <div className="chart-card animate-in">
+                        <div className="chart-header">
+                            <div>
+                                <div className="chart-title">Dependências Tecnológicas</div>
+                                <div className="chart-subtitle">Infraestrutura e sistemas necessários</div>
+                            </div>
+                        </div>
+                        <div style={{ padding: '1.5rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1rem' }}>
+                            {[
+                                { nome: 'Sistema de Gestão de Atividades', status: 'Implementado' },
+                                { nome: 'Plataforma de Inscrições Online', status: 'Implementado' },
+                                { nome: 'Dashboard de Monitoramento (BI)', status: 'Em Desenvolvimento' },
+                                { nome: 'Sistema de Coleta de Feedback', status: 'Em Desenvolvimento' },
+                                { nome: 'Integração com Sistemas SESC', status: 'Planejado' },
+                                { nome: 'Infraestrutura de TI Local', status: 'Planejado' },
+                                { nome: 'Conectividade Internet Estável', status: 'Em Avaliação' },
+                                { nome: 'Dispositivos Móveis para Equipe', status: 'Planejado' }
+                            ].map((dep, idx) => (
+                                <div key={idx} style={{ padding: '1rem', background: 'var(--bg-main)', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                                    <Icon name="server" size={20} style={{ color: 'var(--primary)', flexShrink: 0 }} />
+                                    <div style={{ flex: 1 }}>
+                                        <div style={{ fontSize: '0.875rem', fontWeight: '600', color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
+                                            {dep.nome}
+                                        </div>
+                                        <span className={`badge badge-${dep.status === 'Implementado' ? 'success' : dep.status.includes('Desenvolvimento') ? 'warning' : 'info'}`} style={{ fontSize: '0.75rem' }}>
+                                            {dep.status}
+                                        </span>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // ============ RENDER APP ============
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<Dashboard />);
+    </script>
+</body>
+</html>
